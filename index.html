@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>题库练习</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .header {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .back-btn {
+            padding: 8px 16px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            display: none;
+        }
+        .back-btn:hover {
+            background: #5a6fd6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        .title {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+        .title h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+        .title p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+        .banks {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .bank-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .bank-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        .bank-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+        .bank-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        .bank-desc {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+        .bank-count {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #f0f0f0;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #666;
+        }
+        .bank-page {
+            display: none;
+        }
+        .control-panel {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .control-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .control-label {
+            font-size: 14px;
+            color: #666;
+        }
+        .count-input {
+            width: 80px;
+            padding: 10px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+        }
+        .count-input:focus {
+            border-color: #667eea;
+        }
+        .total-info {
+            color: #999;
+            font-size: 14px;
+        }
+        .random-btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .random-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        .questions {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .question-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+        .question-number {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        .question-text {
+            font-size: 16px;
+            color: #333;
+            line-height: 1.6;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        @media (max-width: 768px) {
+            .title h1 {
+                font-size: 28px;
+            }
+            .control-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .random-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">📚 题库练习</div>
+            <button class="back-btn" id="backBtn" onclick="showHome()">← 返回首页</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- 首页 -->
+        <div id="homePage">
+            <div class="title">
+                <h1>选择题库开始练习</h1>
+                <p>支持随机抽取题目，指定数量刷新</p>
+            </div>
+            <div class="banks">
+                <div class="bank-card" onclick="showBank('api')">
+                    <div class="bank-icon">🔌</div>
+                    <div class="bank-name">接口测试题库</div>
+                    <div class="bank-desc">JMeter、Postman、Fiddler等接口测试相关题目</div>
+                    <span class="bank-count">共 53 题</span>
+                </div>
+                <div class="bank-card" onclick="showBank('function')">
+                    <div class="bank-icon">📋</div>
+                    <div class="bank-name">前期功能题库</div>
+                    <div class="bank-desc">软件测试基础、数据库、面试问题等</div>
+                    <span class="bank-count">共 73 题</span>
+                </div>
+                <div class="bank-card" onclick="showBank('python')">
+                    <div class="bank-icon">🐍</div>
+                    <div class="bank-name">Python题库</div>
+                    <div class="bank-desc">Python基础、自动化测试、Selenium等</div>
+                    <span class="bank-count">共 50 题</span>
+                </div>
+                <div class="bank-card" onclick="showBank('all')">
+                    <div class="bank-icon">📚</div>
+                    <div class="bank-name">总题库</div>
+                    <div class="bank-desc">包含以上三种题库的所有题目</div>
+                    <span class="bank-count">共 176 题</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 题库页面 -->
+        <div id="bankPage" class="bank-page">
+            <div class="control-panel">
+                <div class="control-row">
+                    <span class="bank-icon" id="bankIcon"></span>
+                    <div>
+                        <div class="bank-name" id="bankName"></div>
+                        <div class="total-info" id="bankTotal"></div>
+                    </div>
+                </div>
+                <div class="control-row" style="margin-top: 16px;">
+                    <span class="control-label">抽题数量：</span>
+                    <input type="number" class="count-input" id="countInput" min="1" placeholder="请输入">
+                    <span class="total-info" id="maxCount"></span>
+                    <button class="random-btn" onclick="randomQuestions()">🎲 随机刷新</button>
+                </div>
+            </div>
+            <div class="questions" id="questionsContainer">
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    <p>点击「随机刷新」按钮开始抽题</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 题库数据
+        const questionBanks = {
+            api: {
+                name: '接口测试题库',
+                icon: '🔌',
+                questions: [
+                    'jmeter跟postman的区别？',
+                    'jmeter怎么录制脚本（抓包）',
+                    'jmeter怎么做多接口测试',
+                    'jmeter里面你都用过那些内置函数',
+                    '正则表达式中（.+？）各代表什么意思',
+                    '你怎么判断你的响应结果是正确的',
+                    'jmeter组件你都用过那些',
+                    'jmeter怎么做接口测试',
+                    '你都用过jmeter的哪些组件？',
+                    '接口测试用例包含哪些要素',
+                    '加密接口怎么测试？',
+                    'jmeter跨线程组关联怎么做？',
+                    'jmeter怎么做关联',
+                    '参数化的作用及怎么用jmeter做参数化',
+                    '你都用过哪些jmeter的内置函数？',
+                    '用jmeter进行接口测试时，get请求和post请求有什么区别？',
+                    'charles跟fiddler的区别',
+                    'api文档不全面，你会怎么办?',
+                    '接口测试流程？',
+                    '如何去判断和定位前后端问题 ?',
+                    'fiddler抓不到请求，有哪些原因?',
+                    '埋点测试怎么做？',
+                    'fiddler如何进行弱网测试？',
+                    'fiddler如何抓取移动端的包？',
+                    'fiddler如何打断点？',
+                    '如果你们有一个服务或接口暂时调不通，你们是怎么处理的？',
+                    'fiddler都能抓到哪些内容？',
+                    '如何快速找到你想要的那个请求？',
+                    'fiddler如何抓取https的包？',
+                    'fiddler工作原理？',
+                    'cookie与session的区别',
+                    'postman如何进行关联？',
+                    '给你一份api文档，你如何设计接口测试用例？',
+                    '解决关联问题的步骤？',
+                    '关联的实质？',
+                    'postman如何进行参数化？',
+                    'postman如何做断言？',
+                    '你们的接口文档包含哪些内容？',
+                    '三次握手和四次挥手分别描述的什么过程？',
+                    '常见的http状态码',
+                    '一个完整的http请求的过程？',
+                    '用postman进行接口测试时，get请求和post请求有什么区别？',
+                    '已经做了功能测试，为什么还要进行接口测试？',
+                    'get请求和post请求有什么区别？',
+                    'http和https的区别？',
+                    'tps和qps的区别？',
+                    '如何预估性能指标(并发数)？',
+                    '如何提取性能测试点？',
+                    '如何监控服务器资源占用情况？',
+                    '如何定位性能瓶颈？',
+                    '有没有手动部署过项目(tomcat部署项目？',
+                    '测试数据准备多少？如何准备？',
+                    '发现过什么样的性能问题，最后怎么解决的？'
+                ]
+            },
+            function: {
+                name: '前期功能题库',
+                icon: '📋',
+                questions: [
+                    '自我介绍？',
+                    '学校相关问题',
+                    '目前离职还是在职？什么原因离职的？',
+                    '为什么来上海？',
+                    '你的学历学信网可查吗？是统招的吗？',
+                    '实际年龄和身份证年龄一致吗？为什么？',
+                    '别人对你的评价是怎样的？',
+                    '结婚了吗？最近两年有要小孩的打算吗？',
+                    '能接受外包吗？',
+                    '未来职业规划是怎么样的？',
+                    '你们公司的人员状况？',
+                    '作为软件测试工程师你觉得需要具备什么样的素质？',
+                    '说下测试工作流程？',
+                    '说下你负责项目的业务流程？',
+                    '你负责的项目都包括哪些模块？',
+                    '你负责的模块业务逻辑说下？',
+                    '你们公司用的什么模型？',
+                    '你们公司用什么管理资料的？',
+                    '没有需求文档你怎么开展测试工作？',
+                    '你们公司产品上线的标准是什么？',
+                    '你们公司软件一般什么时候上线？',
+                    '你觉得你工作中遇到比较困难的事情是什么？',
+                    '软件测试的生命周期？',
+                    '什么是软件测试？',
+                    '测试的对象是什么？',
+                    '黑盒测试与白盒测试的区别是什么？',
+                    '缺陷的要素有哪些？',
+                    '描述下缺陷的处理流程？',
+                    '缺陷的严重程度/优先级怎么划分的？',
+                    'Web端与App端测试的区别是什么？',
+                    '常用的数据库命令有哪些？',
+                    'where与having的区别是什么？',
+                    '聚合函数有哪些？',
+                    '内连与外连什么区别？',
+                    'delete、truncate、drop什么区别？',
+                    'char和varchar的区别？',
+                    '主键,外键,唯一键的区别？',
+                    '事务的特性（又称ACID特性）是什么？',
+                    '索引的作用是什么？'
+                ]
+            },
+            python: {
+                name: 'Python题库',
+                icon: '🐍',
+                questions: [
+                    'python数据类型有哪些？',
+                    'python可变数据类型有哪些？',
+                    '数据类型怎么转换，怎么打印数据类型？',
+                    '变量的命名规则',
+                    '列表与元组的区别',
+                    '列表的插入方式都有哪些？',
+                    '列表怎么去重，有哪几种方法？',
+                    '列表和字典的区别',
+                    '如何遍历列表，字典',
+                    'python的标准库有哪些',
+                    'python中经常使用的函数',
+                    '局部变量和全局变量的区别',
+                    'python中is和==的区别',
+                    '截取字符串里面部分字符怎么做？',
+                    '形参和实参的区别',
+                    '冒泡排序原理',
+                    '什么是装饰器',
+                    'python生成随机数',
+                    'json数据转换',
+                    'python中的浅拷贝和深拷贝',
+                    '元素定位的方式有哪些？',
+                    '如何处理弹出框？',
+                    'selenium是做什么用的？',
+                    '什么是po模式？',
+                    'Python多线程？'
+                ]
+            }
+        };
+
+        // 总题库
+        questionBanks.all = {
+            name: '总题库',
+            icon: '📚',
+            questions: [
+                ...questionBanks.api.questions,
+                ...questionBanks.function.questions,
+                ...questionBanks.python.questions
+            ]
+        };
+
+        let currentBank = null;
+
+        function showHome() {
+            document.getElementById('homePage').style.display = 'block';
+            document.getElementById('bankPage').style.display = 'none';
+            document.getElementById('backBtn').style.display = 'none';
+            currentBank = null;
+        }
+
+        function showBank(type) {
+            currentBank = type;
+            const bank = questionBanks[type];
+            
+            document.getElementById('homePage').style.display = 'none';
+            document.getElementById('bankPage').style.display = 'block';
+            document.getElementById('backBtn').style.display = 'block';
+            
+            document.getElementById('bankIcon').textContent = bank.icon;
+            document.getElementById('bankName').textContent = bank.name;
+            document.getElementById('bankTotal').textContent = `共 ${bank.questions.length} 题`;
+            document.getElementById('maxCount').textContent = `/ ${bank.questions.length} 题`;
+            document.getElementById('countInput').max = bank.questions.length;
+            document.getElementById('countInput').value = '';
+            document.getElementById('questionsContainer').innerHTML = `
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    <p>点击「随机刷新」按钮开始抽题</p>
+                </div>
+            `;
+        }
+
+        function randomQuestions() {
+            if (!currentBank) return;
+            
+            const bank = questionBanks[currentBank];
+            const countInput = document.getElementById('countInput');
+            let count = parseInt(countInput.value) || 10;
+            count = Math.min(count, bank.questions.length);
+            count = Math.max(1, count);
+            countInput.value = count;
+            
+            // 随机抽取
+            const shuffled = [...bank.questions].sort(() => Math.random() - 0.5);
+            const selected = shuffled.slice(0, count);
+            
+            // 显示题目
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = selected.map((q, i) => `
+                <div class="question-card">
+                    <div class="question-number">${i + 1}</div>
+                    <div class="question-text">${q}</div>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
