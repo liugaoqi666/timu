@@ -18,7 +18,7 @@
         .header {
             background: rgba(255,255,255,0.95);
             backdrop-filter: blur(10px);
-            padding: 20px;
+            padding: 16px 20px;
             box-shadow: 0 2px 10px rgba(0,0,0,0.1);
             position: sticky;
             top: 0;
@@ -35,18 +35,33 @@
             font-size: 24px;
             font-weight: bold;
             color: #667eea;
+            cursor: pointer;
         }
-        .back-btn {
+        .header-nav {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .nav-btn {
             padding: 8px 16px;
-            background: #667eea;
-            color: white;
-            border: none;
+            border: 2px solid #e0e0e0;
+            background: white;
             border-radius: 8px;
             cursor: pointer;
-            display: none;
+            font-size: 14px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
-        .back-btn:hover {
-            background: #5a6fd6;
+        .nav-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+        .nav-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
         }
         .container {
             max-width: 1200px;
@@ -197,6 +212,36 @@
             margin-bottom: 20px;
             opacity: 0.5;
         }
+        .bottom-actions {
+            margin-top: 32px;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .bottom-btn {
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.4);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .bottom-btn:hover {
+            background: rgba(255,255,255,0.3);
+            border-color: white;
+        }
+        .footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: rgba(255,255,255,0.7);
+            font-size: 14px;
+        }
         @media (max-width: 768px) {
             .title h1 {
                 font-size: 28px;
@@ -208,14 +253,48 @@
             .random-btn {
                 width: 100%;
             }
+            .header-nav {
+                display: none;
+            }
+            .header-nav.mobile-show {
+                display: flex;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: white;
+                padding: 16px;
+                flex-direction: column;
+                box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            }
+            .mobile-menu-btn {
+                display: block !important;
+            }
+        }
+        .mobile-menu-btn {
+            display: none;
+            padding: 8px;
+            background: none;
+            border: none;
+            cursor: pointer;
         }
     </style>
 </head>
 <body>
     <header class="header">
         <div class="header-content">
-            <div class="logo">📚 题库练习</div>
-            <button class="back-btn" id="backBtn" onclick="showHome()">← 返回首页</button>
+            <div class="logo" onclick="showHome()">📚 题库练习</div>
+            <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+                <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+            <nav class="header-nav" id="headerNav">
+                <button class="nav-btn" onclick="showBank('api')" id="nav-api">🔌 接口测试</button>
+                <button class="nav-btn" onclick="showBank('function')" id="nav-function">📋 功能测试</button>
+                <button class="nav-btn" onclick="showBank('python')" id="nav-python">🐍 Python</button>
+                <button class="nav-btn" onclick="showBank('all')" id="nav-all">📚 总题库</button>
+            </nav>
         </div>
     </header>
 
@@ -237,20 +316,23 @@
                     <div class="bank-icon">📋</div>
                     <div class="bank-name">前期功能题库</div>
                     <div class="bank-desc">软件测试基础、数据库、面试问题等</div>
-                    <span class="bank-count">共 73 题</span>
+                    <span class="bank-count">共 39 题</span>
                 </div>
                 <div class="bank-card" onclick="showBank('python')">
                     <div class="bank-icon">🐍</div>
                     <div class="bank-name">Python题库</div>
                     <div class="bank-desc">Python基础、自动化测试、Selenium等</div>
-                    <span class="bank-count">共 50 题</span>
+                    <span class="bank-count">共 25 题</span>
                 </div>
                 <div class="bank-card" onclick="showBank('all')">
                     <div class="bank-icon">📚</div>
                     <div class="bank-name">总题库</div>
                     <div class="bank-desc">包含以上三种题库的所有题目</div>
-                    <span class="bank-count">共 176 题</span>
+                    <span class="bank-count">共 117 题</span>
                 </div>
+            </div>
+            <div class="footer">
+                <p>题库练习系统 - 软件测试面试题库</p>
             </div>
         </div>
 
@@ -258,7 +340,7 @@
         <div id="bankPage" class="bank-page">
             <div class="control-panel">
                 <div class="control-row">
-                    <span class="bank-icon" id="bankIcon"></span>
+                    <span class="bank-icon" id="bankIcon" style="font-size:36px"></span>
                     <div>
                         <div class="bank-name" id="bankName"></div>
                         <div class="total-info" id="bankTotal"></div>
@@ -278,6 +360,13 @@
                     </svg>
                     <p>点击「随机刷新」按钮开始抽题</p>
                 </div>
+            </div>
+            <div class="bottom-actions">
+                <button class="bottom-btn" onclick="showHome()">🏠 返回首页</button>
+                <button class="bottom-btn" onclick="showBank('api')">🔌 接口测试</button>
+                <button class="bottom-btn" onclick="showBank('function')">📋 功能测试</button>
+                <button class="bottom-btn" onclick="showBank('python')">🐍 Python</button>
+                <button class="bottom-btn" onclick="showBank('all')">📚 总题库</button>
             </div>
         </div>
     </div>
@@ -435,11 +524,16 @@
 
         let currentBank = null;
 
+        function toggleMobileMenu() {
+            document.getElementById('headerNav').classList.toggle('mobile-show');
+        }
+
         function showHome() {
             document.getElementById('homePage').style.display = 'block';
             document.getElementById('bankPage').style.display = 'none';
-            document.getElementById('backBtn').style.display = 'none';
             currentBank = null;
+            updateNavActive();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function showBank(type) {
@@ -448,7 +542,6 @@
             
             document.getElementById('homePage').style.display = 'none';
             document.getElementById('bankPage').style.display = 'block';
-            document.getElementById('backBtn').style.display = 'block';
             
             document.getElementById('bankIcon').textContent = bank.icon;
             document.getElementById('bankName').textContent = bank.name;
@@ -464,6 +557,17 @@
                     <p>点击「随机刷新」按钮开始抽题</p>
                 </div>
             `;
+            
+            updateNavActive();
+            document.getElementById('headerNav').classList.remove('mobile-show');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateNavActive() {
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            if (currentBank) {
+                document.getElementById(`nav-${currentBank}`)?.classList.add('active');
+            }
         }
 
         function randomQuestions() {
@@ -489,6 +593,9 @@
                 </div>
             `).join('');
         }
+
+        // 初始化
+        updateNavActive();
     </script>
 </body>
 </html>
